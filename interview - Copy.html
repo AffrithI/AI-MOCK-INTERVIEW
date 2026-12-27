@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Mock Interview</title>
+  <style>
+  body { font-family: Arial, sans-serif; background: #f4f6f8; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+  h1 { color: #2c3e50; }
+  textarea { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+  button { background: #3498db; color: white; border: none; padding: 10px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+  button:hover { background: #2980b9; }
+  #feedback { background: #ffffff; padding: 15px; border-radius: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <h1>AI Mock Interview</h1>
+
+  <p id="question">Tell me about yourself.</p>
+
+  <textarea id="answer" rows="6" cols="60" placeholder="Type your answer here"></textarea>
+  <br>
+  <button onclick="submitAnswer()">Submit</button>
+
+  <h3>Feedback</h3>
+  <p id="feedback"></p>
+
+  <script>
+    const API_KEY = "PASTE_YOUR_KEY";
+
+    async function submitAnswer() {
+      const answer = document.getElementById("answer").value;
+      const question = document.getElementById("question").innerText;
+      const feedbackBox = document.getElementById("feedback");
+      feedbackBox.innerText = "Checking your answer...";
+
+      const prompt = "Interview question: " + question +
+        "\nCandidate answer: " + answer +
+        "\nGive short feedback: what was good, what was weak, and one thing to improve.";
+
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + API_KEY;
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await response.json();
+        feedbackBox.innerText = data.candidates[0].content.parts[0].text.replace(/\*/g, "");
+      } catch (error) {
+        feedbackBox.innerText = "Something went wrong. Check your API key.";
+      }
+    }
+  </script>
+</body>
+</html>
